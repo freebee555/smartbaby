@@ -1,0 +1,41 @@
+# 房间与设备中文别名 -> 实体ID + 允许服务白名单 + 风险等级映射
+# 部署时复制为 config/devices.yaml 并替换为家中真实实体 ID
+
+rooms:
+  living_room:
+    name: "客厅"
+    sonos_player: "客厅"
+  bedroom:
+    name: "卧室"
+    sonos_player: "卧室"
+  bathroom:
+    name: "卫生间"
+
+# 风险等级：
+# - LOW: 低风险，直接执行
+# - CONFIRM: 中敏感，播报确认并进入 FOLLOW_UP 窗口，收到“确认/是的”后执行
+# - BLOCKED: 高危，代码层硬拒绝（建议根本不要录入）
+devices:
+  客厅夜灯:
+    room: "living_room"
+    entity_id: "light.living_room_nightlight"
+    domain: "light"
+    allowed_services: ["turn_on", "turn_off"]
+    risk: "LOW"
+    aliases: ["夜灯", "小夜灯", "客厅小夜灯"]
+
+  客厅主灯:
+    room: "living_room"
+    entity_id: "light.living_room_main"
+    domain: "light"
+    allowed_services: ["turn_on", "turn_off"]
+    risk: "LOW"
+    aliases: ["主灯", "大灯", "客厅灯"]
+
+  卫生间浴霸:
+    room: "bathroom"
+    entity_id: "climate.bathroom_heater"
+    domain: "climate"
+    allowed_services: ["turn_on", "turn_off", "set_hvac_mode"]
+    risk: "CONFIRM"
+    aliases: ["浴霸", "小米浴霸", "暖风"]

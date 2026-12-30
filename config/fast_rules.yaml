@@ -1,0 +1,77 @@
+# 前置正则快通道规则（在 STT 之后、LLM 之前匹配，命中直接调度工具，跳过 LLM）
+# 规则按顺序匹配，命中即停
+
+rules:
+  - name: "sonos_pause"
+    patterns:
+      - "^(暂停|暂停播放|停止播放|先停一下|闭嘴)$"
+    tool: "sonos_control"
+    args:
+      action: "pause"
+    reply_cache: "ok"
+
+  - name: "sonos_play"
+    patterns:
+      - "^(继续|继续播放|播放音乐|恢复播放)$"
+    tool: "sonos_control"
+    args:
+      action: "play"
+    reply_cache: "ok"
+
+  - name: "sonos_next"
+    patterns:
+      - "^(下一首|切歌|换一首)$"
+    tool: "sonos_control"
+    args:
+      action: "next"
+    reply_cache: "ok"
+
+  - name: "sonos_previous"
+    patterns:
+      - "^(上一首|退回上一首)$"
+    tool: "sonos_control"
+    args:
+      action: "previous"
+    reply_cache: "ok"
+
+  - name: "sonos_volume_up"
+    patterns:
+      - "^(声音大一点|音量大一点|大声点|调大音量)$"
+    tool: "sonos_control"
+    args:
+      action: "volume_up"
+      step: 10
+    reply_cache: "ok"
+
+  - name: "sonos_volume_down"
+    patterns:
+      - "^(声音小一点|音量小一点|小声点|调小音量)$"
+    tool: "sonos_control"
+    args:
+      action: "volume_down"
+      step: 10
+    reply_cache: "ok"
+
+  - name: "sonos_mute"
+    patterns:
+      - "^(静音|音箱静音)$"
+    tool: "sonos_control"
+    args:
+      action: "mute"
+    reply_cache: "ok"
+
+  - name: "sonos_unmute"
+    patterns:
+      - "^(取消静音|恢复声音|解除静音)$"
+    tool: "sonos_control"
+    args:
+      action: "unmute"
+    reply_cache: "ok"
+
+  - name: "sonos_group_all"
+    patterns:
+      - "^(全屋播放|全屋一起播放|全屋同步播放)$"
+    tool: "sonos_control"
+    args:
+      action: "group_all"
+    reply_cache: "ok"

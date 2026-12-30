@@ -1,0 +1,99 @@
+# 主配置模板（部署时复制为 config/settings.yaml 并填写实际 IP 与 Token）
+
+satellite:
+  room_id: "living_room"
+  room_name: "客厅"
+  hub_ws_url: "ws://127.0.0.1:8765/ws/satellite"
+  audio:
+    # 推荐走 PipeWire 虚拟设备，由 PipeWire 自动完成 Yealink BT51 硬件采样率（8/16/32/48kHz）与 24kHz TTS 重采样及全双工混音
+    input_device_hint: "pipewire"
+    output_device_hint: "pipewire"
+    sample_rate: 16000
+    channels: 1
+    chunk_ms: 32
+    reconnect_interval_sec: 3.0
+    # 远场拾音软件增益（dB）+ 软限幅：SP92 底噪极低（-65.8 dBFS），+10 dB 增益可将 3 米正常人声拉进 KWS/VAD/ASR 最佳区间且近讲不破音
+    input_gain_db: 10.0
+    # 开启 Barge-in：利用 SP92 硬件 AEC，在长回复播报中途随时喊“小叮当”立即打断
+    barge_in: true
+    barge_in_guard_sec: 0.4
+  wake_word:
+    # 首选纯离线热切换方案：sherpa_onnx（支持 keywords.txt 逐行 :boost #threshold 独立调参 + SIGHUP 热重载）
+    engine: "sherpa_onnx"
+    model_dir: "/opt/voicebot/models/wakeword/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01"
+    keywords_file: "/opt/voicebot/models/wakeword/keywords.txt"
+    threshold: 0.25
+    keywords_score: 1.5
+    debounce_sec: 0.8
+    # 一句话连说（One-Shot）：默认关闭，采用更稳妥的“喊唤醒词 → 立刻响叮确认 → 说指令”传统交互（零探测延迟）
+    one_shot_enabled: false
+    one_shot_probe_sec: 0.35
+    # 二阶段防误唤醒：客厅 3 米远场混响下易把孤立唤醒词误拦，默认关闭以换取最高远场唤醒率与零延迟响“叮”（若电视频繁误触可随时改回 true）
+    verify_wake_with_asr: false
+    pre_roll_sec: 1.5
+    # 设为 1 避免 ONNX Runtime 多线程自旋空转（实测 N100 24h 待机 CPU 从 ~250% 降至 ~4%）
+    num_threads: 1
+    # 扩大搜索束宽至 12，防止多唤醒词变体在远场低响度下互相剪枝丢检
+    max_active_paths: 12
+  vad:
+    engine: "silero"
+    threshold: 0.35
+    max_record_sec: 9.0
+    silence_timeout_sec: 1.0
+    follow_up_window_sec: 6.0
+  audio_cache_dir: "/opt/voicebot/assets/audio_cache"
+
+hub:
+  host: "127.0.0.1"
+  port: 8765
+  # 家庭默认所在城市（部署时改为自己所在城市，用于未指明城市的天气预报查询，避免代理出口定位偏差）
+  default_city: "北京"
+  context_ttl_sec: 60
+  ducking:
+    # 播放音乐始终沿用当前音量；唤醒时自动临时压低至 duck_volume，对话结束后恢复原音量（暂停后亦恢复原音量，仅显式调音量指令跳过回滚）
+    enabled: true
+    duck_volume: 15
+    restore_delay_sec: 0.4
+
+mac_studio:
+  # Mac Studio 算力服务地址（对应 mac_server，部署时替换 <MAC_STUDIO_IP>）
+  base_url: "http://<MAC_STUDIO_IP>:8900"
+  api_token: "change-me-to-a-strong-random-token"
+  stt_timeout_sec: 5.0
+  tts_timeout_sec: 25.0
+  health_interval_sec: 30.0
+  # LLM 可直连 oMLX 或经由 mac_server /v1/llm 代理
+  llm:
+    base_url: "http://<MAC_STUDIO_IP>:8900/v1/llm"
+    api_token: "change-me-to-a-strong-random-token"
+    model: "MainLLM"
+    timeout_sec: 15.0
+    temperature: 0.1
+
+home_assistant:
+  enabled: false
+  base_url: "http://<HA_IP>:8123"
+  access_token: "replace-with-ha-long-lived-token"
+  timeout_sec: 4.0
+  # 全局禁止调用的高危 HA 域（硬编码与配置双重兜底）
+  blocked_domains:
+    - "lock"
+    - "alarm_control_panel"
+    - "hassio"
+    - "shell_command"
+    - "script"
+    - "automation"
+
+web_search:
+  enabled: true
+  provider: "firecrawl"
+  base_url: "http://<MAC_STUDIO_IP>:3002"
+  api_key: ""
+  timeout_sec: 8.0
+  default_limit: 4
+
+logging:
+  level: "INFO"
+  metadata_log_file: "/var/log/voicebot/events.jsonl"
+  # 严格禁止落盘任何原始音频
+  save_audio: false

@@ -1,0 +1,29 @@
+[Unit]
+Description=SmartBaby Voice Assistant Hub & Satellite (Debian 13)
+After=network-online.target user@999.service
+Wants=network-online.target user@999.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+# 专用无 sudo 普通账号（仅加入 audio 组）
+User=voicebot
+Group=audio
+# 让系统级服务在冷重启后也能准确连上 voicebot 的 PipeWire user socket
+Environment=XDG_RUNTIME_DIR=/run/user/999
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/999/bus
+WorkingDirectory=/opt/voicebot
+# 全功能模式（Hub + Satellite + Yealink SP92 PipeWire 音频前端）
+ExecStart=/opt/voicebot/venv/bin/python /opt/voicebot/main.py --config /opt/voicebot/config/settings.yaml --mode all
+Restart=always
+RestartSec=3
+
+# 最小权限与沙盒加固（注：ProtectHome=true 会一并屏蔽 /run/user 导致无法访问 PipeWire socket，改用 InaccessiblePaths 隔离 /root 与 /home）
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+InaccessiblePaths=/root /home
+ReadWritePaths=/var/log/voicebot /run/user/999
+
+[Install]
+WantedBy=multi-user.target

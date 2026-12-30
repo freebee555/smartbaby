@@ -1,0 +1,10 @@
+[project]
+name = "smartbaby"
+version = "0.2.0"
+description = "Local privacy-first smart home voice assistant (N100 Debian 13 Hub/Satellite + M3 Ultra Mac Studio Compute)"
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

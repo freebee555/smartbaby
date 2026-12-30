@@ -1,0 +1,30 @@
+# Python & virtualenvs
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.venv-mac/
+.venv-tts-test/
+venv/
+dist/
+build/
+
+# Secrets & local runtime configs
+.env
+config/settings.yaml
+config/devices.yaml
+deploy/macos/com.smartbaby.mac-server.plist
+
+# Large local models & caches (download via scripts)
+models/tts/
+models/wakeword/*.onnx
+models/wakeword/*.ppn
+models/wakeword/*.bin
+models/wakeword/*.tar.bz2
+models/wakeword/keywords.txt
+
+# Logs & temporary files
+logs/
+*.log
+.DS_Store
+tmp/

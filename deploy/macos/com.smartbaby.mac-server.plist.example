@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.smartbaby.mac-server</string>
+
+    <!-- 部署时将 <YOUR_MAC_USER> 与 <PROJECT_DIR> 替换为本机实际用户名与项目绝对路径 -->
+    <key>UserName</key>
+    <string>&lt;YOUR_MAC_USER&gt;</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/zsh</string>
+        <string>-c</string>
+        <string>for i in $(seq 1 60); do [ -x &lt;PROJECT_DIR&gt;/.venv-mac/bin/python ] &amp;&amp; break; sleep 2; done; cd &lt;PROJECT_DIR&gt; &amp;&amp; exec &lt;PROJECT_DIR&gt;/.venv-mac/bin/python -m mac_server.app</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/&lt;YOUR_MAC_USER&gt;</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>HOME</key>
+        <string>/Users/&lt;YOUR_MAC_USER&gt;</string>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+        <key>HF_HUB_OFFLINE</key>
+        <string>1</string>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>ThrottleInterval</key>
+    <integer>5</integer>
+
+    <key>StandardOutPath</key>
+    <string>/Users/&lt;YOUR_MAC_USER&gt;/Library/Logs/smartbaby-mac-server.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/&lt;YOUR_MAC_USER&gt;/Library/Logs/smartbaby-mac-server.err.log</string>
+</dict>
+</plist>

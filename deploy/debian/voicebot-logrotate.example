@@ -1,0 +1,9 @@
+/var/log/voicebot/events.jsonl {
+    daily
+    rotate 7
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}

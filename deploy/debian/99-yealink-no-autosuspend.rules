@@ -1,0 +1,3 @@
+# Disable USB autosuspend for Yealink SP92 BT51 wireless USB dongle (6993:b204)
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="6993", ATTR{idProduct}=="b204", TEST=="power/control", ATTR{power/control}="on"
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="6993", ATTR{idProduct}=="b204", TEST=="power/autosuspend", ATTR{power/autosuspend}="-1"
